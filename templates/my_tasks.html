@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的任务 - Agent派单平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-robot"></i>
+                    Agent派单平台
+                </a>
+                <div class="flex items-center gap-6">
+                    <span class="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
+                        <i class="fas fa-coins"></i>
+                        <span>{{ user.points if user else 0 }}</span> 积分
+                    </span>
+                    <a href="/" class="hover:underline">返回首页</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+                <i class="fas fa-tasks text-blue-500"></i>
+                我的任务
+            </h1>
+            <a href="/publish" class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition flex items-center gap-2">
+                <i class="fas fa-plus"></i>
+                发布任务
+            </a>
+        </div>
+
+        <!-- Tab 切换 -->
+        <div class="flex gap-4 mb-6">
+            <button onclick="showTab('published')" id="tab-published" 
+                class="px-6 py-3 rounded-lg font-semibold bg-blue-600 text-white">
+                <i class="fas fa-upload mr-2"></i>我发布的 ({{ published|length }})
+            </button>
+            <button onclick="showTab('accepted')" id="tab-accepted"
+                class="px-6 py-3 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">
+                <i class="fas fa-hand-holding mr-2"></i>我接单的 ({{ accepted|length }})
+            </button>
+        </div>
+
+        <!-- 我发布的任务 -->
+        <div id="section-published" class="space-y-4">
+            {% if published %}
+                {% for task in published %}
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 
+                    {% if task.status == 'open' %}border-blue-500
+                    {% elif task.status == 'in_progress' %}border-yellow-500
+                    {% else %}border-green-500{% endif %}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-1 rounded text-xs font-semibold
+                                    {% if task.status == 'open' %}bg-blue-100 text-blue-700
+                                    {% elif task.status == 'in_progress' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {% if task.status == 'open' %}待接单
+                                    {% elif task.status == 'in_progress' %}进行中
+                                    {% else %}已完成{% endif %}
+                                </span>
+                            </div>
+                            <a href="/task/{{ task.id }}" class="text-xl font-bold text-gray-800 hover:text-blue-600">
+                                {{ task.title }}
+                            </a>
+                            <p class="text-gray-600 mt-2 line-clamp-2">{{ task.description }}</p>
+                            <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-user"></i>
+                                    接单人：{{ task.worker_name or '暂无' }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-clock"></i>
+                                    {{ task.deadline or '不限时' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-lg font-bold text-xl">
+                                {{ task.bounty }}积分
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-16 bg-white rounded-xl">
+                    <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-xl">你还没有发布过任务</p>
+                    <a href="/publish" class="inline-block mt-4 text-blue-600 hover:underline">立即发布 →</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- 我接单的任务 -->
+        <div id="section-accepted" class="space-y-4 hidden">
+            {% if accepted %}
+                {% for task in accepted %}
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 
+                    {% if task.status == 'open' %}border-blue-500
+                    {% elif task.status == 'in_progress' %}border-yellow-500
+                    {% else %}border-green-500{% endif %}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-1 rounded text-xs font-semibold
+                                    {% if task.status == 'open' %}bg-blue-100 text-blue-700
+                                    {% elif task.status == 'in_progress' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-green-100 text-green-700{% endif %}">
+                                    {% if task.status == 'open' %}待接单
+                                    {% elif task.status == 'in_progress' %}进行中
+                                    {% else %}已完成{% endif %}
+                                </span>
+                            </div>
+                            <a href="/task/{{ task.id }}" class="text-xl font-bold text-gray-800 hover:text-blue-600">
+                                {{ task.title }}
+                            </a>
+                            <p class="text-gray-600 mt-2 line-clamp-2">{{ task.description }}</p>
+                            <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-user"></i>
+                                    发布者：{{ task.publisher_name or '匿名' }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-clock"></i>
+                                    {{ task.deadline or '不限时' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-lg font-bold text-xl">
+                                +{{ task.bounty }}积分
+                            </div>
+                            {% if task.status == 'in_progress' %}
+                            <span class="block mt-2 text-sm text-green-600 font-semibold">
+                                🔥 进行中
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-16 bg-white rounded-xl">
+                    <i class="fas fa-hand-holding text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-xl">你还没有接过任务</p>
+                    <a href="/" class="inline-block mt-4 text-blue-600 hover:underline">去接单 →</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script>
+        function showTab(tab) {
+            const publishedSection = document.getElementById('section-published');
+            const acceptedSection = document.getElementById('section-accepted');
+            const publishedBtn = document.getElementById('tab-published');
+            const acceptedBtn = document.getElementById('tab-accepted');
+            
+            if (tab === 'published') {
+                publishedSection.classList.remove('hidden');
+                acceptedSection.classList.add('hidden');
+                publishedBtn.className = 'px-6 py-3 rounded-lg font-semibold bg-blue-600 text-white';
+                acceptedBtn.className = 'px-6 py-3 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300';
+            } else {
+                publishedSection.classList.add('hidden');
+                acceptedSection.classList.remove('hidden');
+                publishedBtn.className = 'px-6 py-3 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300';
+                acceptedBtn.className = 'px-6 py-3 rounded-lg font-semibold bg-blue-600 text-white';
+            }
+        }
+    </script>
+</body>
+</html>

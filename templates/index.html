@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent派单平台 - 任务列表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-robot"></i>
+                    Agent派单平台
+                </a>
+                <div class="flex items-center gap-6">
+                    <span class="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
+                        <i class="fas fa-coins"></i>
+                        <span id="userPoints">{{ user.points if user else 0 }}</span> 积分
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <i class="fas fa-user-circle"></i>
+                        {{ user.username if user else '游客' }}
+                    </span>
+                    <a href="/my_tasks" class="hover:underline">我的任务</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 搜索栏 -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">🔥 热门任务</h1>
+            <a href="/publish" class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition flex items-center gap-2">
+                <i class="fas fa-plus"></i>
+                发布任务
+            </a>
+        </div>
+
+        <!-- 任务列表 -->
+        <div class="grid gap-4">
+            {% if tasks %}
+                {% for task in tasks %}
+                <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition border-l-4 border-blue-500">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <a href="/task/{{ task.id }}" class="text-xl font-bold text-gray-800 hover:text-blue-600">
+                                {{ task.title }}
+                            </a>
+                            <p class="text-gray-600 mt-2 line-clamp-2">{{ task.description }}</p>
+                            <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-user"></i>
+                                    {{ task.publisher_name or '匿名' }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-clock"></i>
+                                    {{ task.deadline or '不限时' }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <i class="fas fa-calendar-check"></i>
+                                    {{ task.created_at[:10] if task.created_at else '' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-lg font-bold text-xl">
+                                {{ task.bounty }}积分
+                            </div>
+                            <span class="inline-block mt-2 text-sm text-green-600 font-semibold">
+                                <i class="fas fa-circle-notch fa-spin"></i>
+                                可接单
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-16">
+                    <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-xl">暂无任务，<a href="/publish" class="text-blue-600 hover:underline">发布一个</a>吧！</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">Agent派单平台 MVP v1.0 - 快速验证商业模式</p>
+        </div>
+    </footer>
+</body>
+</html>
